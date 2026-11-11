@@ -13,7 +13,7 @@
  */
 
 import { useCallback, useMemo, useRef } from "react";
-import { Node, ReactFlowState, useReactFlow, useStore } from "reactflow";
+import { Node, ReactFlowState, useStore, useStoreApi } from "reactflow";
 import { drawnRoute } from "../components/ErDiagram/notations/useEdgePath";
 import { getHandlePrefix } from "../util/common";
 import { buildContainerMap } from "../util/erGraph";
@@ -95,7 +95,7 @@ const isDrawn = (node: Node) =>
 
 export const useOcclusions = (isOrthogonal: boolean): Occlusion[] => {
   const { settings } = useDiagramSettings();
-  const { getNodes, getEdges } = useReactFlow();
+  const store = useStoreApi();
   const { highlightOcclusions, edgeAnchor } = settings;
 
   // the marks as they were last handed out, so an unchanged answer can be
@@ -118,6 +118,15 @@ export const useOcclusions = (isOrthogonal: boolean): Occlusion[] => {
   return useMemo(() => {
     if (!highlightOcclusions || fingerprint === "") return [];
 
+    // The store's own nodes, not the copies `useReactFlow().getNodes()` hands
+    // out. Where a node's handles sit is kept under a symbol that React Flow
+    // defines as non-enumerable every time the nodes are set, so a copy made by
+    // spreading arrives without it -- and `drawnRoute` answers a node that has
+    // no handles with no route at all. Read from the copies, the line marks
+    // lasted only until the first drag: they were worked out once, in the pass
+    // right after measuring, which is the one moment the symbol is an ordinary
+    // property, and every pass after that found no line to test.
+    const { getNodes, edges } = store.getState();
     const nodes = getNodes();
     // a node that is on its way to being measured has no shape yet, and marking
     // the seed positions it passes through on the way would be pure noise
@@ -140,7 +149,7 @@ export const useOcclusions = (isOrthogonal: boolean): Occlusion[] => {
     }));
 
     const routes: Route[] = [];
-    for (const edge of getEdges()) {
+    for (const edge of edges) {
       if (edge.hidden) continue;
       const source = byId.get(edge.source);
       const target = byId.get(edge.target);
@@ -171,14 +180,7 @@ export const useOcclusions = (isOrthogonal: boolean): Occlusion[] => {
     return marks;
     // `edgeAnchor` and `isOrthogonal` are not in the store, so nothing writes to
     // it when they change and the fingerprint alone would leave stale marks
-  }, [
-    fingerprint,
-    highlightOcclusions,
-    edgeAnchor,
-    isOrthogonal,
-    getNodes,
-    getEdges,
-  ]);
+  }, [fingerprint, highlightOcclusions, edgeAnchor, isOrthogonal, store]);
 };
 
 /** The nodes to frame when showing a mark: enough to see what the problem is. */
