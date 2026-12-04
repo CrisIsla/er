@@ -1,7 +1,7 @@
 # ERdoc Playground
 
 <h4 align="center">
-  <a href="https://erdoc.dcc.uchile.cl/">ERdoc Plaground</a> |
+  <a href="https://erdoc.dcc.uchile.cl/">ERdoc Playground</a> |
   <a href="https://erdoc.dcc.uchile.cl/docs">Documentation</a>
 </h4>
 
@@ -11,12 +11,12 @@ Get started with the syntax by reading the documentation.
 
 ## Set up the project
 
-To install the project locally follow this steps:
+To install the project locally follow these steps:
 
 ### Clone the project
 
 ```bash
-git clone https://github.com/matias-lg/er
+git clone https://github.com/CrisIsla/er
 ```
 
 ### Install dependencies
@@ -43,7 +43,7 @@ npm test
 npm run dev
 ```
 
-Now you can open http://localhost:3000 and the web app should be up and running.
+Now you can open http://localhost:4000 and the web app should be up and running.
 
 ## Run in production
 
@@ -70,8 +70,13 @@ npm run start
 ### With Docker
 
 1. [Install Docker](https://docs.docker.com/get-docker/) on your machine.
-2. Build the container: `docker build -t er-docker .`.
-3. Run the container: `docker run -p 3000:3000 er-docker`.
+2. Put a `JWT_SECRET` in a `.env` file (it signs the accounts' sessions).
+3. Start the app and its database: `docker compose up -d --build`.
+
+The playground is then at `http://localhost:3000`. The database keeps its data
+in the `mongo-data` volume. To run the app's image on its own, without the
+database, `docker build -t er-docker .` and `docker run -p 3000:3000 er-docker`
+still work; the accounts need `MONGO_URI` then.
 
 ### Deploy to remote server with pm2
 
@@ -94,3 +99,18 @@ pm2 deploy pm2.config.js production setup
 ```bash
 pm2 deploy pm2.config.js production
 ```
+
+## Credits
+
+ERdoc Playground has been developed at the Department of Computer Science of
+Universidad de Chile, as the graduation projects of:
+
+- [Matías López](https://github.com/matias-lg) (2024), who developed the ERdoc
+  language and the Playground.
+- [Kathleen Köhler](https://github.com/kathleenkohler) (2025), who added user
+  accounts, diagrams that are saved on the server and shared with a link, and
+  real-time collaborative editing.
+- [Cristóbal Isla](https://github.com/CrisIsla) (2026), who redesigned the
+  automatic layout and the manual editing of the diagrams: a new layout
+  algorithm, alignment and spacing guides, undo, and options to hide the
+  attributes and to mark where elements overlap.

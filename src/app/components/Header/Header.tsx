@@ -3,16 +3,17 @@ import dynamic from "next/dynamic";
 import { useMemo, memo } from "react";
 import { BiSolidBook } from "react-icons/bi";
 import { MdDownload } from "react-icons/md";
-import AutoLayoutSwitch from "./AutoLayoutSwitch";
+import AutoLayoutButton from "./AutoLayoutButton";
 import SaveLoadFileButton from "./SaveLoadFileButton";
 import NewDiagramButton from "./NewDiagramButton";
 import LocaleSwitcher from "./LocaleSwitcher";
 import { ErDocChangeEvent } from "../../types/CodeEditor";
 import AboutButton from "./AboutButton";
+import { KeyboardHelpIcon } from "../KeyboardHelp";
 import { FaUser } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 
-const PROJECT_GITHUB = "https://github.com/matias-lg/er";
+const PROJECT_GITHUB = "https://github.com/CrisIsla/er";
 
 const HeaderElement = ({
   children,
@@ -70,7 +71,7 @@ export const Header = ({ onErDocChange }: HeaderProps) => {
 
       <div className="flex h-full w-auto text-slate-200">
         <HeaderElement className="border-l-[1px]">
-          <AutoLayoutSwitch title={t("autoLayout")} />
+          <AutoLayoutButton title={t("autoLayout")} />
         </HeaderElement>
 
         <HeaderElement className="border-l-[1px]">
@@ -103,6 +104,7 @@ export const Header = ({ onErDocChange }: HeaderProps) => {
       </div>
 
       <div className="ml-auto mr-0 flex h-full items-center">
+        <KeyboardHelpIcon className="mr-5 flex items-center text-slate-400 hover:text-slate-300" />
         <AboutButton />
         <GitHubButton />
         <button

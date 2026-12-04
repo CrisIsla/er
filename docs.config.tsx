@@ -2,9 +2,9 @@ import React from "react";
 
 const DocsConfig = {
   project: {
-    link: "https://github.com/matias-lg/er",
+    link: "https://github.com/CrisIsla/er",
   },
-  docsRepositoryBase: "https://github.com/matias-lg/er/tree/main",
+  docsRepositoryBase: "https://github.com/CrisIsla/er/tree/main",
   logo: <span style={{ fontWeight: 800 }}>ERdoc Playground</span>,
   useNextSeoProps: () => ({
     titleTemplate: "%s",
@@ -13,7 +13,7 @@ const DocsConfig = {
     text: (
       <span>
         MIT {new Date().getFullYear()} ©{" "}
-        <a href="https://github.com/matias-lg/er" target="_blank">
+        <a href="https://github.com/CrisIsla/er" target="_blank">
           ERdoc Playground
         </a>
         .

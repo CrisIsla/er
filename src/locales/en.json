@@ -1,5 +1,32 @@
 {
   "home": {
+    "keyboard": {
+      "title": "Keyboard and mouse shortcuts",
+      "drag_keys": "Drag a shape",
+      "drag_does": "Move it",
+      "boxSelect_keys": "Shift + drag on the background",
+      "boxSelect_does": "Select several shapes",
+      "addToSelection_keys": "{mod} + click a shape",
+      "addToSelection_does": "Add it to the selection or remove it",
+      "dragSelection_keys": "Drag a selected shape",
+      "dragSelection_does": "Move the whole selection",
+      "arrows_keys": "Arrow keys",
+      "arrows_does": "Move the selection 1 px",
+      "shiftArrows_keys": "Shift + arrow keys",
+      "shiftArrows_does": "Move the selection 4 px",
+      "undo_keys": "{mod} + Z",
+      "undo_does": "Undo",
+      "redo_keys": "{mod} + Shift + Z",
+      "redo_does": "Redo",
+      "wheel_keys": "Mouse wheel",
+      "wheel_does": "Zoom in or out",
+      "pan_keys": "Drag the background",
+      "pan_does": "Pan the view",
+      "deselect_keys": "Click the background",
+      "deselect_does": "Clear the selection",
+      "resize_keys": "Drag a box's blue dots",
+      "resize_does": "Resize it"
+    },
     "title": "Hello world!",
 
     "errorsTable": {
@@ -29,6 +56,11 @@
       },
 
       "autoLayout": "Auto Layout",
+      "autoLayoutHint": "Arrange the diagram now",
+      "layoutAlgorithm": "Layout algorithm",
+      "layoutDiscrete": "Aligned placement",
+      "layoutForce": "Force-directed",
+
       "exportDiagram": "Export Diagram",
       "asJSON": "Export as JSON",
       "asPDF": "Export as PDF",
@@ -45,8 +77,9 @@
       "about": {
         "title": "About",
         "developedBy": "Developed by",
-        "during": "as part of the graduation project at",
-        "license": "ERdoc Playground © 2023 is licensed under the MIT license."
+        "and": "and",
+        "during": "as part of their graduation projects at",
+        "license": "ERdoc Playground © 2023–2026 is licensed under the MIT license."
       }
     },
 
@@ -73,6 +106,7 @@
       "minMaxNotation": "(Min, max) notation",
       "chenNotation": "Chen notation",
       "layoutButton": "layout",
+      "occlusionButton": "Go to the next hidden part",
       "fitViewButton": "Fit View",
       "fixErrorsToSync": "Fix errors to sync diagram!",
       "configPanel": {
@@ -80,7 +114,32 @@
         "edgeRouting": "Edge routing",
         "orthogonal": "Orthogonal",
         "orthogonalDisabled": "Orthogonal routing is only available for Arrow notation",
-        "straight": "Straight"
+        "straight": "Straight",
+        "edgeAnchor": "Edge endpoints",
+        "edgeAnchorSide": "On the shape's edge",
+        "edgeAnchorCentre": "At the shape's centre",
+        "edgeAnchorCentreHint": "Lines aim at the middle of each shape and stop on its outline, meeting it at the angle they travel",
+        "attributes": "Attributes",
+        "showAttributes": "Show attributes",
+        "showAttributesHint": "Draw the attributes on the canvas. With this off, hovering an element lists what it owns instead",
+        "attributeSpacing": "Spacing when hidden",
+        "attributeSpacingDisabled": "Only applies while the attributes are hidden",
+        "closeHiddenAttributeGaps": "Close the gaps",
+        "closeHiddenAttributeGapsHint": "Hiding the attributes draws the diagram as tightly as one that never had any",
+        "keepHiddenAttributeGaps": "Keep the room",
+        "keepHiddenAttributeGapsHint": "Every gap stays the size the shown view uses, so attributes appear and disappear without anything else moving",
+        "alignment": "Alignment",
+        "spacingGuides": "Spacing guides",
+        "magneticSnap": "Magnetic alignment",
+        "snapRadius": "Alignment radius",
+        "snapRadiusDisabled": "Enable magnetic alignment to adjust the radius",
+
+        "overlap": "Overlap",
+        "collisionEnabled": "Shapes cannot overlap",
+        "collisionHint": "A dragged shape stops where it meets another, and can still slide along it",
+
+        "highlightOcclusions": "Mark what is covered up",
+        "highlightOcclusionsHint": "Shades the area where one shape sits on another, and draws back the run of any line that disappears under one. Lines that merely cross are left alone"
       }
     },
 

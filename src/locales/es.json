@@ -1,5 +1,32 @@
 {
   "home": {
+    "keyboard": {
+      "title": "Atajos de teclado y mouse",
+      "drag_keys": "Arrastrar una figura",
+      "drag_does": "Moverla",
+      "boxSelect_keys": "Shift + arrastrar sobre el fondo",
+      "boxSelect_does": "Seleccionar varias figuras",
+      "addToSelection_keys": "{mod} + clic en una figura",
+      "addToSelection_does": "Agregarla a la selección o quitarla",
+      "dragSelection_keys": "Arrastrar una figura seleccionada",
+      "dragSelection_does": "Mover toda la selección",
+      "arrows_keys": "Flechas",
+      "arrows_does": "Mover la selección 1 px",
+      "shiftArrows_keys": "Shift + flechas",
+      "shiftArrows_does": "Mover la selección 4 px",
+      "undo_keys": "{mod} + Z",
+      "undo_does": "Deshacer",
+      "redo_keys": "{mod} + Shift + Z",
+      "redo_does": "Rehacer",
+      "wheel_keys": "Rueda del mouse",
+      "wheel_does": "Acercar o alejar",
+      "pan_keys": "Arrastrar el fondo",
+      "pan_does": "Desplazar la vista",
+      "deselect_keys": "Clic en el fondo",
+      "deselect_does": "Quitar la selección",
+      "resize_keys": "Arrastrar los puntos azules de un recuadro",
+      "resize_does": "Cambiar su tamaño"
+    },
     "errorsTable": {
       "errors": "Errores"
     },
@@ -27,6 +54,11 @@
       },
 
       "autoLayout": "Auto Layout",
+      "autoLayoutHint": "Ordenar el diagrama ahora",
+      "layoutAlgorithm": "Algoritmo de ordenamiento",
+      "layoutDiscrete": "Colocación alineada",
+      "layoutForce": "Dirigido por fuerzas",
+
       "exportDiagram": "Exportar Diagrama",
       "asJSON": "Exportar como JSON",
       "asPDF": "Exportar como PDF",
@@ -42,8 +74,9 @@
       "about": {
         "title": "Acerca de",
         "developedBy": "Desarrollado por",
-        "during": "como trabajo de título en la",
-        "license": "ERdoc Playground © 2023 está licenciado bajo la licencia MIT."
+        "and": "y",
+        "during": "como parte de sus trabajos de título en la",
+        "license": "ERdoc Playground © 2023–2026 está licenciado bajo la licencia MIT."
       }
     },
 
@@ -70,6 +103,7 @@
       "minMaxNotation": "Notación (Mín, máx)",
       "chenNotation": "Notación de Chen",
       "layoutButton": "layout",
+      "occlusionButton": "Ir a la siguiente parte oculta",
       "fitViewButton": "Ajustar zoom",
       "fixErrorsToSync": "Para sincronizar el diagrama corrija los errores",
       "configPanel": {
@@ -77,7 +111,32 @@
         "edgeRouting": "Enrutamiento de aristas",
         "orthogonal": "Ortogonal",
         "orthogonalDisabled": "La opción ortogonal solo está disponible para la notación de flechas",
-        "straight": "Rectas"
+        "straight": "Rectas",
+        "edgeAnchor": "Extremos de las aristas",
+        "edgeAnchorSide": "En el borde de la figura",
+        "edgeAnchorCentre": "En el centro de la figura",
+        "edgeAnchorCentreHint": "Las líneas apuntan al centro de cada figura y se detienen en su borde, donde llegan con el ángulo que traen",
+        "attributes": "Atributos",
+        "showAttributes": "Mostrar atributos",
+        "showAttributesHint": "Dibuja los atributos en el lienzo. Con esto desactivado, al pasar el cursor sobre un elemento se listan los suyos",
+        "attributeSpacing": "Espaciado al ocultarlos",
+        "attributeSpacingDisabled": "Solo se aplica mientras los atributos estén ocultos",
+        "closeHiddenAttributeGaps": "Cerrar los espacios",
+        "closeHiddenAttributeGapsHint": "Al ocultar los atributos el diagrama se dibuja tan compacto como uno que nunca los tuvo",
+        "keepHiddenAttributeGaps": "Mantener el espacio",
+        "keepHiddenAttributeGapsHint": "Cada espacio conserva el tamaño que usa la vista con atributos, así los atributos aparecen y desaparecen sin que se mueva nada más",
+        "alignment": "Alineación",
+        "spacingGuides": "Guías de espacio",
+        "magneticSnap": "Alineación magnética",
+        "snapRadius": "Radio de alineación",
+        "snapRadiusDisabled": "Active la alineación magnética para ajustar el radio",
+
+        "overlap": "Solapamiento",
+        "collisionEnabled": "Las figuras no se superponen",
+        "collisionHint": "Una figura arrastrada se detiene al encontrarse con otra, y todavía puede deslizarse a lo largo de ella",
+
+        "highlightOcclusions": "Marcar lo que queda tapado",
+        "highlightOcclusionsHint": "Sombrea el área donde una figura se pone sobre otra, y vuelve a dibujar el tramo de línea que desaparece bajo alguna. Las líneas que solo se cruzan no se marcan"
       }
     },
 
