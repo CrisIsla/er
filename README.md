@@ -1,7 +1,7 @@
 # ERdoc Playground
 
 <h4 align="center">
-  <a href="https://erdoc.dcc.uchile.cl/">ERdoc Plaground</a> |
+  <a href="https://erdoc.dcc.uchile.cl/">ERdoc Playground</a> |
   <a href="https://erdoc.dcc.uchile.cl/docs">Documentation</a>
 </h4>
 
@@ -11,7 +11,7 @@ Get started with the syntax by reading the documentation.
 
 ## Set up the project
 
-To install the project locally follow this steps:
+To install the project locally follow these steps:
 
 ### Clone the project
 
@@ -43,7 +43,7 @@ npm test
 npm run dev
 ```
 
-Now you can open http://localhost:3000 and the web app should be up and running.
+Now you can open http://localhost:4000 and the web app should be up and running.
 
 ## Run in production
 
