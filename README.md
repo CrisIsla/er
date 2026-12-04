@@ -99,3 +99,18 @@ pm2 deploy pm2.config.js production setup
 ```bash
 pm2 deploy pm2.config.js production
 ```
+
+## Credits
+
+ERdoc Playground has been developed at the Department of Computer Science of
+Universidad de Chile, as the graduation projects of:
+
+- [Matías López](https://github.com/matias-lg) (2024), who developed the ERdoc
+  language and the Playground.
+- [Kathleen Köhler](https://github.com/kathleenkohler) (2025), who added user
+  accounts, diagrams that are saved on the server and shared with a link, and
+  real-time collaborative editing.
+- [Cristóbal Isla](https://github.com/CrisIsla) (2026), who redesigned the
+  automatic layout and the manual editing of the diagrams: a new layout
+  algorithm, alignment and spacing guides, undo, and options to hide the
+  attributes and to mark where elements overlap.
