@@ -13,7 +13,7 @@ import { KeyboardHelpIcon } from "../KeyboardHelp";
 import { FaUser } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 
-const PROJECT_GITHUB = "https://github.com/matias-lg/er";
+const PROJECT_GITHUB = "https://github.com/CrisIsla/er";
 
 const HeaderElement = ({
   children,

@@ -16,7 +16,7 @@ To install the project locally follow these steps:
 ### Clone the project
 
 ```bash
-git clone https://github.com/matias-lg/er
+git clone https://github.com/CrisIsla/er
 ```
 
 ### Install dependencies
