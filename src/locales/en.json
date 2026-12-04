@@ -77,7 +77,8 @@
       "about": {
         "title": "About",
         "developedBy": "Developed by",
-        "during": "as part of the graduation project at",
+        "and": "and",
+        "during": "as part of their graduation projects at",
         "license": "ERdoc Playground © 2023 is licensed under the MIT license."
       }
     },
