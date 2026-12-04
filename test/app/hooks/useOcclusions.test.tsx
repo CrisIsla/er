@@ -55,6 +55,9 @@ const mount = (nodes: Node[], edges: Edge[]) => {
   );
   act(() => {
     setSetting("highlightOcclusions", true);
+    // on the handles, which is the route these tests are about: aimed at the
+    // centres, a line is worked out from the outlines and needs no handle
+    setSetting("edgeAnchor", "side");
     store.getState().setNodes(nodes);
     store.getState().setEdges(edges);
   });

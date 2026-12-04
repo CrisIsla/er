@@ -25,6 +25,18 @@ describe("readStoredSettings", () => {
     );
   });
 
+  it("aims the lines at the centre of each shape unless told otherwise", () => {
+    expect(readStoredSettings(null).edgeAnchor).toBe("centre");
+    expect(readStoredSettings(JSON.stringify({})).edgeAnchor).toBe("centre");
+  });
+
+  // a blob written before the default changed holds the old value, and there
+  // is no telling it from a choice somebody made
+  it("keeps the line ends somebody already has stored", () => {
+    const settings = readStoredSettings(JSON.stringify({ edgeAnchor: "side" }));
+    expect(settings.edgeAnchor).toBe("side");
+  });
+
   /**
    * `attributeMode: "hover"` used to mean "draw the attributes, but only around
    * whatever the pointer is over". The nearest thing to that now is not drawing

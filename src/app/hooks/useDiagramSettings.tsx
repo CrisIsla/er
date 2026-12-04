@@ -83,7 +83,7 @@ export const DEFAULT_DIAGRAM_SETTINGS: DiagramSettings = {
   collisionEnabled: false,
   layoutAlgorithm: "discrete-search",
   closeHiddenAttributeGaps: true,
-  edgeAnchor: "side",
+  edgeAnchor: "centre",
   highlightOcclusions: false,
 };
 
