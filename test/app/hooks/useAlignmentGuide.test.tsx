@@ -146,6 +146,85 @@ describe("useAlignmentGuide", () => {
     ]);
   });
 
+  describe("beside a relationship", () => {
+    // A relationship is a square drawn rotated: React Flow measures its side,
+    // and the diamond on screen is as wide as its diagonal. So the corners of
+    // one measured at 200..300 are drawn `REACH` past either end of that.
+    const SIDE = 100;
+    const REACH = (SIDE * Math.SQRT2 - SIDE) / 2;
+    const relationship = (id: string, x: number) =>
+      entity(id, x, 0, { type: "relationship", width: SIDE, height: SIDE });
+    // an entity on the relationship's centre line
+    const inRow = (id: string, x: number) => entity(id, x, 25);
+
+    const spacingLines = () =>
+      guide.guides.filter((line) => line.kind === "spacing");
+    const gap = (x1: number, x2: number) =>
+      expect.objectContaining({
+        x1: expect.closeTo(x1, 6),
+        x2: expect.closeTo(x2, 6),
+        label: `${Math.round(x2 - x1)}`,
+      });
+
+    // measured to the box, both gaps came out as 100 and ended inside the
+    // diamond, 21px short of the corner the eye takes them to
+    it("measures the gap to the corner of the diamond, where it is drawn", () => {
+      const [a, r] = [inRow("a", 0), relationship("r", 200)];
+      // as far from the diamond's corner as `a` is from the other one
+      const c = inRow("c", 400);
+      mount([a, r, c]);
+
+      dragFrame(c);
+
+      expect(spacingLines()).toEqual([
+        gap(100, 200 - REACH),
+        gap(300 + REACH, 400),
+      ]);
+    });
+
+    it("measures a dragged relationship by its diamond too", () => {
+      const [a, c] = [inRow("a", 0), inRow("c", 400)];
+      mount([a, relationship("r", 0), c]);
+
+      // half way between the two, a little off: the guide is drawn from where
+      // the midpoint is, not from the pointer
+      dragFrame(relationship("r", 202));
+
+      expect(spacingLines()).toEqual([
+        gap(100, 200 - REACH),
+        gap(300 + REACH, 400),
+      ]);
+    });
+
+    // with the diamond at the end of the run its reach no longer cancels out:
+    // measured to the box, the shape landed 100 from `a` while the diamond
+    // stood 79 from it
+    it("pulls a shape to where the gaps between what is drawn are equal", () => {
+      const [r, a] = [relationship("r", 0), inRow("a", 200)];
+      const evenGap = 200 - (SIDE + REACH);
+      const c = inRow("c", 600);
+      mount([r, a, c]);
+      act(() => setSetting("snapEnabled", true));
+
+      // 3px past the place where it is as far from `a` as the diamond is
+      dragFrame({ ...c, position: { x: 300 + evenGap + 3, y: 25 } });
+
+      expect(positionOf("c")?.x).toBeCloseTo(300 + evenGap, 6);
+    });
+
+    it("lines up with the centre of a relationship as before", () => {
+      const r = relationship("r", 200);
+      mount([r, entity("a", 0, 300)]);
+
+      // the relationship's centre line is x = 250, and a's centre is 4px off it
+      dragFrame(entity("a", 204, 300));
+
+      expect(guide.guides).toEqual([
+        expect.objectContaining({ kind: "align", x1: 250, y1: 50, y2: 325 }),
+      ]);
+    });
+  });
+
   // the selection moves as one, but the store still has the rest of it where
   // it was a frame ago -- close enough to the node to guide it the whole drag
   it("is not guided by the rest of a selection dragged along with it", () => {

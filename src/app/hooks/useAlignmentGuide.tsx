@@ -12,7 +12,11 @@ import {
   STRUCTURAL_TYPES,
   toAbsoluteRects,
 } from "../util/alignmentCandidates";
-import { obstaclesFor, slideOutOfCollisions } from "../util/collision";
+import {
+  obstaclesFor,
+  slideOutOfCollisions,
+  visualRects,
+} from "../util/collision";
 import { visualRectOf } from "../util/layout/geometry";
 import { useDiagramSettings } from "./useDiagramSettings";
 
@@ -211,6 +215,15 @@ export const useAlignmentGuide = () => {
       const draggedRect = absoluteRectOf(live, node.id);
       if (!draggedRect) return;
 
+      // The guides compare the shapes by what each covers on screen, as the
+      // collisions below do. A relationship is a square drawn rotated, so its
+      // diamond reaches past the box React Flow measured, and a gap measured
+      // to that box ended inside the shape it claimed to stop at. The two
+      // rectangles share a centre, so nothing changes for the alignment
+      // guides, nor for the position a candidate stands for.
+      const drawn = new Map(visualRects(live).map((rect) => [rect.id, rect]));
+      const draggedDrawn = drawn.get(node.id) ?? draggedRect;
+
       // Whatever the drag carries along -- the rest of a selection, the members
       // of a dragged box -- keeps its place relative to the node, so it says
       // nothing about where to drop it. Left in, a selection would guide the
@@ -220,7 +233,9 @@ export const useAlignmentGuide = () => {
       // attribute against its siblings is not
       const others = toAbsoluteRects(live, {
         structuralOnly: draggedIsStructural,
-      }).filter((rect) => !moved.has(rect.id));
+      })
+        .filter((rect) => !moved.has(rect.id))
+        .map((rect) => drawn.get(rect.id) ?? rect);
       if (others.length === 0) {
         setGuides((prev) => (prev.length ? [] : prev));
         return;
@@ -230,7 +245,7 @@ export const useAlignmentGuide = () => {
         ? settings.snapRadius
         : GUIDE_TOLERANCE;
 
-      const active = findActiveCandidates(draggedRect, others, tolerance, {
+      const active = findActiveCandidates(draggedDrawn, others, tolerance, {
         includeSpacing: settings.spacingGuidesEnabled,
       });
 
@@ -315,8 +330,15 @@ export const useAlignmentGuide = () => {
 
       // drawn from where the shape actually is -- after the snap and the
       // collision -- rather than from where the pointer would have put it:
-      // snapped on one axis, a guide on the other must not end at the pointer
-      const placed: Rect = { ...draggedRect, x: corrected.x, y: corrected.y };
+      // snapped on one axis, a guide on the other must not end at the pointer.
+      // And from what it covers there, so a gap ends on the shape's border.
+      const placed = visualRectOf(
+        node.id,
+        node.type ?? "",
+        corrected,
+        draggedRect.width,
+        draggedRect.height,
+      );
       const byId = new Map(others.map((r) => [r.id, r]));
       const lines = active.flatMap((candidate) =>
         toGuideLines(candidate, placed, byId),
