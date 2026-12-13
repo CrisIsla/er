@@ -5,7 +5,13 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { MdDownload } from "react-icons/md";
 import { getRectOfNodes, useReactFlow } from "reactflow";
-import { DownloadFunc, downloadImage, exportToPDF } from "../../util/common";
+import {
+  DownloadFunc,
+  capturingForExport,
+  downloadImage,
+  exportToPDF,
+  isExportable,
+} from "../../util/common";
 import { Dropdown } from "./Dropdown";
 import { ExportImageModal } from "./ExportModal";
 
@@ -25,13 +31,19 @@ const ExportButton = () => {
       const nodesBounds = getRectOfNodes(getNodes());
       nodesBounds.height += 100;
       nodesBounds.width += 100;
-      let toDownload = document.querySelector(".react-flow__renderer")!;
-      // @ts-ignore
-      toImg(toDownload, {
-        backgroundColor: transparentBg ? "transparent" : "white",
-        width: imageWidth,
-        height: imageHeight,
-      }).then((s) => downloadImage(s, fileExtension));
+      let toDownload = document.querySelector<HTMLElement>(
+        ".react-flow__renderer",
+      )!;
+      capturingForExport(() =>
+        toImg(toDownload, {
+          backgroundColor: transparentBg ? "transparent" : "white",
+          width: imageWidth,
+          height: imageHeight,
+          // the capture root is an ancestor of the edge-label portal, so the
+          // marks drawn through it would otherwise be in the file
+          filter: isExportable,
+        }),
+      ).then((s) => downloadImage(s, fileExtension));
     };
 
   const t = useTranslations("home.header");

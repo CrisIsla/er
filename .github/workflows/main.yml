@@ -15,9 +15,12 @@ jobs:
 
       - name: Setup node
         uses: actions/setup-node@v3
+        with:
+          node-version: 20
+          cache: npm
 
       - name: Install project
-        run: npm install
+        run: npm ci
 
       - name: Run eslint & prettier
         run: npm run lint

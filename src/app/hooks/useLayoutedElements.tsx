@@ -1,7 +1,25 @@
 import ELK, { ElkExtendedEdge, ElkNode } from "elkjs/lib/elk.bundled.js";
-import { useEffect } from "react";
-import { Edge, Node, ReactFlowState, useReactFlow, useStore } from "reactflow";
+import { useCallback, useEffect, useRef } from "react";
+import { Edge, Node, useReactFlow } from "reactflow";
 import { AggregationNode, ErNode } from "../types/ErDiagram";
+import { isAttributeNode } from "../util/erGraph";
+import {
+  getDiscreteLayoutedElements,
+  sizedForLayout,
+} from "../util/layout/toReactflow";
+import {
+  NodeSize,
+  isFiniteSize,
+  readNodeSize,
+  withNodeSize,
+} from "../util/nodeSize";
+import { DEFAULT_LAYOUT_PARAMS, LayoutParams } from "../util/layout/params";
+import {
+  DiagramSettings,
+  LayoutAlgorithm,
+  useDiagramSettings,
+} from "./useDiagramSettings";
+import { useDiagramHistory } from "./useDiagramHistory";
 
 type LayoutNode = Partial<
   ElkNode &
@@ -20,67 +38,157 @@ const defaultOptions = {
   "elk.force.iterations": "100",
 };
 
-const nodeCountSelector = (state: ReactFlowState) => state.nodeInternals.size;
-const edgeCountSelector = (state: ReactFlowState) =>
-  state.edges.filter((e) => !e.id.startsWith("ALIGN")).length;
-const nodesInitializedSelector = (state: ReactFlowState) =>
-  Array.from(state.nodeInternals.values()).every(
-    (node) => node.width && node.height,
-  );
+type LayoutRunner = (
+  nodes: Node[],
+  edges: Edge[],
+  params?: LayoutParams,
+) => Promise<Node[]>;
 
-const useLayoutedElements = (shouldLayout: boolean | null) => {
+/**
+ * Resolved when the layout runs rather than at module load: getLayoutedElements
+ * is declared further down this file, so a lookup table up here would read it
+ * before its initialiser.
+ */
+const runnerFor = (algorithm: LayoutAlgorithm): LayoutRunner =>
+  algorithm === "multi-layout"
+    ? getLayoutedElements
+    : getDiscreteLayoutedElements;
+
+/** The parts of the layout the user gets to choose. */
+const paramsFor = (settings: DiagramSettings): LayoutParams => ({
+  ...DEFAULT_LAYOUT_PARAMS,
+  spacing: {
+    ...DEFAULT_LAYOUT_PARAMS.spacing,
+    closeHiddenGaps: settings.closeHiddenAttributeGaps,
+  },
+});
+
+type ApplyLayoutOptions = {
+  /** runs once the store has flushed, with the nodes and edges just written */
+  onApplied?: (nodes: Node[], edges: Edge[]) => void;
+};
+
+/**
+ * Runs the selected layout and writes the result back.
+ *
+ * Both the auto-layout effect and the layout button go through here, so the
+ * write-back exists once instead of twice. Three things it is careful about:
+ *
+ *  - a node missing from the result keeps the position it had, rather than
+ *    getting `undefined` and rendering at translate(NaN, NaN);
+ *  - a layout that throws still reveals the diagram, because new nodes arrive at
+ *    `opacity: 0` and would otherwise stay invisible for good;
+ *  - `onApplied` fires after the flush, since saving reads the store back out.
+ */
+const useApplyLayout = ({ onApplied }: ApplyLayoutOptions = {}) => {
   const { getNodes, setNodes, getEdges, setEdges, fitView } = useReactFlow();
-  const nodeCount = useStore(nodeCountSelector);
-  const edgeCount = useStore(edgeCountSelector);
-  const nodesInitialized = useStore(nodesInitializedSelector);
+  const { settings } = useDiagramSettings();
+  const history = useDiagramHistory();
+  const algorithm = settings.layoutAlgorithm;
 
-  useEffect(() => {
-    if (!nodeCount || !nodesInitialized || !shouldLayout) {
-      return;
+  // held in a ref so an inline callback can't change applyLayout's identity on
+  // every render of whichever button is holding it
+  const onAppliedRef = useRef(onApplied);
+  onAppliedRef.current = onApplied;
+  const runningRef = useRef(false);
+
+  const applyLayout = useCallback(async () => {
+    if (runningRef.current) return;
+    runningRef.current = true;
+
+    let layoutedNodes: Node[] = [];
+    try {
+      layoutedNodes = await runnerFor(algorithm)(
+        getNodes(),
+        getEdges(),
+        paramsFor(settings),
+      );
+    } catch (error) {
+      console.error("Diagram layout failed", error);
+    } finally {
+      runningRef.current = false;
     }
-    const nodes = getNodes();
-    const edges = getEdges();
-    getLayoutedElements(nodes, edges).then((layoutedNodes) => {
-      setNodes((nodes) =>
-        nodes.map((node) => {
-          const layoutedNode = layoutedNodes.find((n) => n.id === node.id);
-          return {
-            ...node,
-            position: layoutedNode?.position!,
-            style: { ...node.style, opacity: 1 },
-          };
-        }),
-      );
 
-      setEdges((edges) =>
-        edges.map((edge) => ({
-          ...edge,
-          hidden: false,
-          style: {
-            ...edge.style,
-          },
-        })),
-      );
-      setTimeout(() => window.requestAnimationFrame(() => fitView()), 0);
+    const byId = new Map(layoutedNodes.map((node) => [node.id, node]));
+    const nextNodes = getNodes().map((node) => {
+      const layouted = byId.get(node.id);
+      const positioned = {
+        ...node,
+        position: layouted?.position ?? node.position,
+        style: { ...node.style, opacity: 1 },
+      };
+      // Only an aggregation container is sized by a layout: every other node
+      // measures itself from its own label, and writing a size onto one would
+      // freeze it at whatever the browser last rendered.
+      //
+      // A layout run therefore replaces a box the user resized by hand. That is
+      // deliberate -- the layout button is the reset.
+      const size =
+        node.type === "aggregation" && layouted !== undefined
+          ? readNodeSize(layouted)
+          : null;
+      return size === null ? positioned : withNodeSize(positioned, size);
     });
+    // edges are revealed here because a new one is born hidden so it cannot be
+    // seen flying from the generator's seed position to wherever the layout puts
+    // it. An attribute's edge is a different matter: it is hidden because the
+    // reader asked for a diagram without attributes, and unhiding it drew a line
+    // from an element to a node nobody can see.
+    const attributeIds = new Set(
+      getNodes()
+        .filter(isAttributeNode)
+        .map((node) => node.id),
+    );
+    const nextEdges = getEdges().map((edge) => ({
+      ...edge,
+      hidden:
+        attributeIds.has(edge.source) || attributeIds.has(edge.target)
+          ? edge.hidden
+          : false,
+      style: { ...edge.style },
+    }));
+
+    // one undo step, bracketed around the write itself: the layout ran in the
+    // background, and anything the user did meanwhile is a step of its own
+    const gesture = history.begin("layout");
+    setNodes(nextNodes);
+    setEdges(nextEdges);
+    gesture.commitAt(nextNodes);
+    setTimeout(
+      () =>
+        window.requestAnimationFrame(() => {
+          fitView();
+          onAppliedRef.current?.(nextNodes, nextEdges);
+        }),
+      0,
+    );
   }, [
-    nodeCount,
-    edgeCount,
-    nodesInitialized,
+    algorithm,
+    settings,
     getNodes,
     getEdges,
     setNodes,
     setEdges,
     fitView,
-    shouldLayout,
+    history,
   ]);
+
+  return { applyLayout };
 };
 
+/**
+ * `_params` is the discrete search's, and this pipeline has no equivalent for
+ * any of it -- it is accepted so the two runners stay interchangeable.
+ */
 const getLayoutedElements = async (
-  flowNodes: Node[],
+  givenNodes: Node[],
   flowEdges: Edge[],
+  _params?: LayoutParams,
   elkOptions: { [key: string]: string } = {},
 ) => {
+  // at the sizes the other layout uses, attributes measured off their labels:
+  // what React Flow holds for a hidden one is not a measurement of it
+  const flowNodes = sizedForLayout(givenNodes);
   const elk = new ELK();
   const layoutOptions = { ...defaultOptions, ...elkOptions };
 
@@ -220,7 +328,7 @@ const getLayoutedElements = async (
   return layoutedNodes;
 };
 
-export { getLayoutedElements, useLayoutedElements };
+export { getLayoutedElements, useApplyLayout };
 
 const debug = (graph: any): any => {
   const recur = (graph: any) => {
@@ -406,16 +514,21 @@ const unwrapAggregationSubgraph = (
     // @ts-ignore
     erId: subgraph.data.erId as string,
     label: (subgraph as AggregationNode).data?.label,
-    width: subgraph.width,
-    height: subgraph.height,
   };
   const x = subgraph.x! + offsetX;
   const y = subgraph.y! + offsetY;
 
-  layoutedNodes.push({
-    ...subgraph,
-    position: { x, y },
-  } as ErNode);
+  const placed = { ...subgraph, position: { x, y } } as ErNode;
+  // ELK sized the subgraph it laid the children into; carry that box through
+  // the authored channel so the shared write-back above picks it up
+  layoutedNodes.push(
+    isFiniteSize(subgraph.width, subgraph.height)
+      ? withNodeSize(placed, {
+          width: subgraph.width,
+          height: subgraph.height,
+        } as NodeSize)
+      : placed,
+  );
   layoutedNodes.push(
     // @ts-ignore
     ...subgraph.children?.map(
